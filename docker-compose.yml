@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  radisdb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: radisdb
+    hostname: radisdb
+    
+    ports:
+      - "6379:6379"  # RESP protocol (TCP)
+      - "8080:8080"  # Health & Metrics (HTTP)
+    
+    environment:
+      # Server Configuration
+      - RADIS_PORT=6379
+      - RADIS_HTTP_PORT=8080
+      
+      # Memory & Performance
+      - RADIS_MAX_MEMORY_MB=512
+      - RADIS_MAX_CONNECTIONS=10000
+      - RADIS_MAX_COMMANDS_PER_SEC=0
+      - RADIS_EXPIRATION_CLEANUP_MS=100
+      
+      # Security
+      - RADIS_PASSWORD=changeme123
+      
+      # Database
+      - RADIS_DATABASE_COUNT=16
+      
+      # Logging
+      - RADIS_LOG_LEVEL=Information
+      
+      # Metrics
+      - RADIS_METRICS_ENABLED=true
+      
+      # Persistence
+      - RADIS_PERSISTENCE_ENABLED=true
+      - RADIS_PERSISTENCE_PATH=/data
+      - RADIS_SNAPSHOT_INTERVAL_SEC=300
+    
+    volumes:
+      - radisdb-data:/data
+      - ./logs:/app/logs
+    
+    restart: unless-stopped
+    
+    networks:
+      - radisdb-network
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+  # Optional: Prometheus for monitoring
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   container_name: prometheus
+  #   ports:
+  #     - "9090:9090"
+  #   volumes:
+  #     - ./prometheus.yml:/etc/prometheus/prometheus.yml
+  #     - prometheus-data:/prometheus
+  #   command:
+  #     - '--config.file=/etc/prometheus/prometheus.yml'
+  #     - '--storage.tsdb.path=/prometheus'
+  #   networks:
+  #     - radisdb-network
+  #   depends_on:
+  #     - radisdb
+
+  # Optional: Grafana for visualization
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: grafana
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=admin
+  #   volumes:
+  #     - grafana-data:/var/lib/grafana
+  #   networks:
+  #     - radisdb-network
+  #   depends_on:
+  #     - prometheus
+
+volumes:
+  radisdb-data:
+    driver: local
+  # prometheus-data:
+  #   driver: local
+  # grafana-data:
+  #   driver: local
+
+networks:
+  radisdb-network:
+    driver: bridge

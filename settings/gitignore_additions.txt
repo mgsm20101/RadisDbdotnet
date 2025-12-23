@@ -1,0 +1,31 @@
+# Add these patterns to your project's .gitignore file
+# ========================================================
+
+# Data & Persistence files
+data/
+*.json.backup
+*.snapshot.json
+*.aof
+*.rdb
+
+# Test scripts output
+test_results.txt
+*.log
+logs/
+
+# Local development scripts
+*.local.ps1
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+
+# Environment files (if not already present)
+.env
+.env.local
+.env.*.local
+
+# OS files (if not already present)
+.DS_Store
+Thumbs.db

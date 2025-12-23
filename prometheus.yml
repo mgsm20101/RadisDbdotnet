@@ -1,0 +1,15 @@
+# Prometheus configuration for RadisDB monitoring
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'radisdb-monitor'
+
+scrape_configs:
+  # RadisDB metrics
+  - job_name: 'radisdb'
+    static_configs:
+      - targets: ['radisdb:8080']
+        labels:
+          instance: 'radisdb-primary'
+          environment: 'production'
